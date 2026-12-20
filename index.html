@@ -79,11 +79,12 @@
       font: 450 1rem/1.4 "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
       letter-spacing: .035em;
     }
+    nav #more { white-space: nowrap }
     nav :focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
     nav svg { width: 1.42rem; height: 1.42rem; transition: transform .24s ease }
     @media (hover: hover) {
       nav #theme:hover svg { transform: rotate(-14deg) }
-      nav #login:hover { text-decoration: underline; text-underline-offset: .32em }
+      nav #more:hover { text-decoration: underline; text-underline-offset: .32em }
     }
     [data-theme="dark"] .moon, :root:not([data-theme="dark"]) .sun { display: none }
     main {
@@ -158,7 +159,7 @@
     }
     @media (max-width: 640px) {
       h1 { font-size: 1.37rem }
-      nav #login { font-size: .95rem }
+      nav #more { font-size: .95rem }
       nav svg { width: 1.32rem; height: 1.32rem }
       .diagram { --drawing-width: min(26rem, 72svh) }
       figcaption { font-size: clamp(1rem, 4.7vw, 1.25rem) }
@@ -174,7 +175,7 @@
       nav svg { transition: none }
     }
     dialog {
-      width: min(20rem, calc(100% - 2.5rem));
+      width: min(24rem, calc(100% - 2.5rem));
       background: var(--paper);
       color: var(--ink);
       border: 1px solid color-mix(in srgb, var(--ink) 19%, transparent);
@@ -183,36 +184,25 @@
       font: 1rem/1.5 "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     dialog::backdrop { background: rgb(20 19 14 / 29%) }
-    dialog label { font-weight: 600 }
-    dialog p { margin: .5rem 0 1rem; font-size: .89rem; color: var(--type) }
-    dialog input {
-      font: inherit;
-      color: inherit;
-      padding: .55rem .65rem;
-      width: 100%;
-      border-radius: 5px;
-      border: 1px solid color-mix(in srgb, var(--ink) 42%, transparent);
-      background: transparent;
-    }
-    dialog form div { display: flex; justify-content: flex-end; gap: .625rem; margin-top: 1.25rem }
+    dialog h2 { margin: 0; font-size: 1.1rem }
+    dialog p { margin: .75rem 0 1.25rem; line-height: 1.8; color: var(--type) }
+    dialog form { text-align: right }
     dialog button {
       font: inherit;
       cursor: pointer;
-      color: inherit;
-      background: transparent;
+      color: var(--paper);
+      background: var(--ink);
       border: 0;
       border-radius: 5px;
-      padding: .42rem .95rem;
+      padding: .55rem 1rem;
     }
-    dialog button[type="submit"] { color: var(--paper); background: var(--ink) }
-    dialog button:disabled { opacity: .65 }
   </style>
 </head>
 <body>
   <header>
     <h1>intJack 的博客</h1>
     <nav aria-label="网站导航">
-      <button id="login" type="button" aria-haspopup="dialog">登录</button>
+      <button id="more" type="button" aria-haspopup="dialog" aria-controls="details">查看更多</button>
       <button id="theme" type="button" aria-label="切换到黑夜模式">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path class="moon" d="M20.95 13.1A9.22 9.22 0 0 1 10.9 3.05a9.04 9.04 0 1 0 10.05 10.05Z"/>
@@ -277,15 +267,11 @@
       <figcaption lang="en">Residual learning：a building block</figcaption>
     </figure>
   </main>
-  <dialog id="account" aria-labelledby="account-title" aria-describedby="account-hint">
-    <form id="account-form" method="dialog">
-      <label id="account-title" for="passcode">本机登录</label>
-      <p id="account-hint" aria-live="polite"></p>
-      <input id="passcode" type="password" minlength="6" maxlength="128" required autofocus>
-      <div>
-        <button type="button" id="cancel">取消</button>
-        <button type="submit" id="submit">登录</button>
-      </div>
+  <dialog id="details" aria-labelledby="details-title" aria-describedby="details-text" closedby="any">
+    <h2 id="details-title"></h2>
+    <p id="details-text"></p>
+    <form method="dialog">
+      <button type="submit">关闭</button>
     </form>
   </dialog>
   <script>
@@ -302,74 +288,10 @@
       try { localStorage.setItem('escape-theme', root.dataset.theme) } catch {}
     });
 
-    // A single local profile, available only in this browser. No network requests.
-    function setupAccount() {
-      const login = document.getElementById('login');
-      const dialog = document.getElementById('account');
-      const form = document.getElementById('account-form');
-      const pin = document.getElementById('passcode');
-      const note = document.getElementById('account-hint');
-      const submit = document.getElementById('submit');
-      const key = 'escape-local-profile-v1';
-      let active = false;
-      let profile;
-      let attempt = 0;
-
-      login.addEventListener('click', () => {
-        if (active) {
-          active = false;
-          login.textContent = '登录';
-          return;
-        }
-        try {
-          if (!window.crypto?.subtle) throw new Error();
-          profile = JSON.parse(localStorage.getItem(key));
-          pin.autocomplete = profile ? 'current-password' : 'new-password';
-          pin.hidden = submit.hidden = false;
-          note.textContent = profile ? '请输入本机口令。' : '首次登录请设置至少 6 位口令，仅在此浏览器生效。';
-        } catch {
-          note.textContent = '当前预览不支持本机登录，请在浏览器中直接打开文件。';
-          pin.hidden = submit.hidden = true;
-        }
-        dialog.showModal();
-      });
-      document.getElementById('cancel').addEventListener('click', () => dialog.close());
-      dialog.addEventListener('close', () => {
-        ++attempt;
-        form.reset();
-        submit.disabled = false;
-      });
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        if (submit.disabled || pin.hidden) return;
-        const request = ++attempt;
-        submit.disabled = true;
-        try {
-          const salt = profile ? new Uint8Array(profile.salt) : crypto.getRandomValues(new Uint8Array(16));
-          const data = new TextEncoder().encode(pin.value);
-          const material = await crypto.subtle.importKey('raw', data, 'PBKDF2', false, ['deriveBits']);
-          const bytes = await crypto.subtle.deriveBits({
-            name: 'PBKDF2', salt, hash: 'SHA-256', iterations: 600000
-          }, material, 256);
-          if (request !== attempt || !dialog.open) return;
-          const check = btoa(String.fromCharCode(...new Uint8Array(bytes)));
-          if (!profile) localStorage.setItem(key, JSON.stringify({ salt: [...salt], check }));
-          else if (profile.check !== check) {
-            note.textContent = '口令不正确，请重试。';
-            pin.select();
-            return;
-          }
-          active = true;
-          login.textContent = '退出';
-          dialog.close();
-        } catch {
-          note.textContent = '无法使用本机存储，请检查浏览器设置。';
-        } finally {
-          if (request === attempt) submit.disabled = false;
-        }
-      });
-    }
-    setupAccount();
+    const details = document.getElementById('details');
+    document.getElementById('details-title').textContent = document.getElementById('diagram-title').textContent;
+    document.getElementById('details-text').textContent = document.getElementById('diagram-desc').textContent;
+    document.getElementById('more').addEventListener('click', () => details.showModal());
 
     // Build the chalk texture once. The drawing stays in place after the reveal.
     let seed = 90307;
