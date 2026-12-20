@@ -3,15 +3,421 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>网站建设中</title>
+  <meta name="theme-color" content="#faf8f1">
+  <title>intJack 的博客</title>
+  <script>
+    try {
+      if (localStorage.getItem('escape-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
   <style>
-    :root { color-scheme: light dark; }
-    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; }
-    h1 { margin: 0; font: 500 1.25rem/1.6 system-ui, sans-serif; letter-spacing: .08em; }
+    :root {
+      color-scheme: light;
+      --paper: #faf8f1;
+      --ink: #292823;
+      --type: #38362f;
+      --layer: #e6e6f0;
+      --chalk: #282721;
+      --header: clamp(4.75rem, 12svh, 7rem);
+      --divider-lift: clamp(.625rem, 1.75svh, 1.125rem);
+      --gutter: clamp(1.375rem, 5.4vw, 6.5rem);
+      --serif: "Times New Roman", "Liberation Serif", Times, serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #1b1c1b;
+      --ink: #f0eee5;
+      --type: #dedbd1;
+      --layer: #363947;
+      --chalk: #fffbee;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      /* Move only the divider, leaving the navigation and diagram in place. */
+      height: calc(var(--header) - var(--divider-lift));
+      padding-top: var(--divider-lift);
+      margin-bottom: var(--divider-lift);
+      border-bottom: 1px solid #000;
+      padding-inline: var(--gutter);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0;
+      font: 700 clamp(1.35rem, 1.36rem + .4vw, 1.85rem)/1.4 "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
+      letter-spacing: .065em;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(.72rem, 1.52vw, 1.55rem);
+      margin-right: -.65rem;
+    }
+    nav button {
+      display: grid;
+      place-items: center;
+      color: inherit;
+      min-width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: .4rem;
+      -webkit-tap-highlight-color: transparent;
+      font: 450 1rem/1.4 "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: .035em;
+    }
+    nav :focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
+    nav svg { width: 1.42rem; height: 1.42rem; transition: transform .24s ease }
+    @media (hover: hover) {
+      nav #theme:hover svg { transform: rotate(-14deg) }
+      nav #login:hover { text-decoration: underline; text-underline-offset: .32em }
+    }
+    [data-theme="dark"] .moon, :root:not([data-theme="dark"]) .sun { display: none }
+    main {
+      display: grid;
+      place-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: calc(100vh - var(--header));
+      min-height: calc(100svh - var(--header));
+      padding: .75rem var(--gutter) max(2rem, calc(var(--header) * .78));
+    }
+    figure {
+      margin: 0;
+      width: min(100%, 33rem, 67svh);
+      text-align: center;
+    }
+    .diagram {
+      width: 100%;
+      aspect-ratio: 500 / 390;
+      position: relative;
+      color: var(--ink);
+    }
+    .diagram svg { width: 100%; height: 100%; display: block; overflow: visible }
+    .diagram text { fill: currentColor; stroke: none; font-size: 29px }
+    .diagram .block-name {
+      font: 29px Arial, "Liberation Sans", sans-serif;
+      letter-spacing: .05px;
+    }
+    .math { font-style: italic }
+    .layer { fill: var(--layer) }
+    .chalk { color: var(--chalk) }
+    .sweep {
+      stroke: white;
+      stroke-width: 16;
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+    #nib { stroke-width: 12 }
+
+    /* One shared timeline: draw the shortcut, finish the arrow, then reveal the sum. */
+    @media (prefers-reduced-motion: no-preference) {
+      .sweep, .result { animation: trace 5.6s linear 1 both }
+      #nib { animation-name: finish }
+      .result { animation-name: show-sum }
+    }
+    @keyframes trace {
+      0%, 4.5% { stroke-dashoffset: 1 }
+      12% { stroke-dashoffset: .934 }
+      26% { stroke-dashoffset: .725 }
+      35% { stroke-dashoffset: .611 }
+      48% { stroke-dashoffset: .408 }
+      65% { stroke-dashoffset: .168 }
+      72% { stroke-dashoffset: .059 }
+      79%, 100% { stroke-dashoffset: 0 }
+    }
+    @keyframes finish {
+      0%, 79% { stroke-dashoffset: 1 }
+      86%, 100% { stroke-dashoffset: 0 }
+    }
+    @keyframes show-sum {
+      0%, 89% { opacity: 0 }
+      100% { opacity: 1 }
+    }
+    figcaption {
+      font-size: clamp(1.06rem, min(1.76vw, 2.9svh), 1.43rem);
+      line-height: 1.4;
+      letter-spacing: .01em;
+      color: var(--type);
+      margin-top: clamp(1.3rem, 4svh, 2.65rem);
+      font-kerning: normal;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 1.37rem }
+      nav #login { font-size: .95rem }
+      nav svg { width: 1.32rem; height: 1.32rem }
+      figure { width: min(100%, 26rem, 72svh) }
+      figcaption { font-size: clamp(1rem, 4.7vw, 1.25rem) }
+    }
+    @media (max-height: 540px) and (orientation: landscape) {
+      :root { --header: 3.5rem; --divider-lift: 0px }
+      main { padding-block: 0 1.1rem }
+      figure { width: min(100%, clamp(14rem, calc(120svh - 9.6rem), 28rem)) }
+      figcaption { margin-top: .6rem; font-size: 1rem }
+      h1 { font-size: 1.2rem }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav svg { transition: none }
+    }
+    dialog {
+      width: min(20rem, calc(100% - 2.5rem));
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid color-mix(in srgb, var(--ink) 19%, transparent);
+      border-radius: 10px;
+      padding: 1.5rem;
+      font: 1rem/1.5 "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    dialog::backdrop { background: rgb(20 19 14 / 29%) }
+    dialog label { font-weight: 600 }
+    dialog p { margin: .5rem 0 1rem; font-size: .89rem; color: var(--type) }
+    dialog input {
+      font: inherit;
+      color: inherit;
+      padding: .55rem .65rem;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid color-mix(in srgb, var(--ink) 42%, transparent);
+      background: transparent;
+    }
+    dialog form div { display: flex; justify-content: flex-end; gap: .625rem; margin-top: 1.25rem }
+    dialog button {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 5px;
+      padding: .42rem .95rem;
+    }
+    dialog button[type="submit"] { color: var(--paper); background: var(--ink) }
+    dialog button:disabled { opacity: .65 }
   </style>
 </head>
 <body>
-  <main><h1>网站建设中</h1></main>
+  <header>
+    <h1>intJack 的博客</h1>
+    <nav aria-label="网站导航">
+      <button id="login" type="button" aria-haspopup="dialog">登录</button>
+      <button id="theme" type="button" aria-label="切换到黑夜模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path class="moon" d="M20.95 13.1A9.22 9.22 0 0 1 10.9 3.05a9.04 9.04 0 1 0 10.05 10.05Z"/>
+          <g class="sun">
+            <circle cx="12" cy="12" r="4.3"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+          </g>
+        </svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <figure>
+      <div class="diagram">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 390" role="img" aria-labelledby="diagram-title diagram-desc" focusable="false">
+          <title id="diagram-title">残差学习基本单元</title>
+          <desc id="diagram-desc">输入 x 经两层权重变换得到 F(x)。右侧的恒等映射绕过这两层，把 x 送到加法节点，得到 F(x) + x。</desc>
+          <defs>
+            <path id="down" d="M-6.7 -16 0 0 6.7 -16 0 -13.8Z" fill="currentColor" stroke="none"/>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.45" stroke-linejoin="round">
+            <path d="M148 8V59 M148 121V160 M148 223V264 M148 323V365"/>
+            <use href="#down" x="148" y="70"/>
+            <use href="#down" x="148" y="172"/>
+            <use href="#down" x="148" y="275"/>
+            <use href="#down" x="148" y="377"/>
+            <rect class="layer" x="8" y="70" width="280" height="51"/>
+            <rect class="layer" x="8" y="172" width="280" height="51"/>
+            <circle cx="148" cy="299" r="24"/>
+            <path d="M132 299H164 M148 283V315" stroke-width="2.6"/>
+          </g>
+          <g lang="en" text-anchor="middle">
+            <text x="121" y="35" class="math">x</text>
+            <text x="148" y="105" class="block-name">weight layer</text>
+            <text x="148" y="207" class="block-name">weight layer</text>
+            <text x="161" y="155" text-anchor="start">relu</text>
+            <text x="161" y="356" text-anchor="start">relu</text>
+            <text x="128" y="257" text-anchor="end"><tspan class="math">F</tspan>(<tspan class="math">x</tspan>)</text>
+            <text class="result" x="128" y="356" text-anchor="end"><tspan class="math">F</tspan>(<tspan class="math">x</tspan>) + <tspan class="math">x</tspan></text>
+            <text x="442" y="155">identity</text>
+            <text x="442" y="190" class="math">x</text>
+          </g>
+          <defs>
+            <mask id="arc-mask" maskUnits="userSpaceOnUse" x="140" y="28" width="254" height="282">
+              <path id="route" class="sweep" pathLength="1" fill="none" d="M149 39 C277 39 382 97 382 169 C382 235 298 291 175 298.5"/>
+            </mask>
+            <mask id="tip-mask" maskUnits="userSpaceOnUse" x="165" y="280" width="40" height="36">
+              <path id="nib" class="sweep" pathLength="1" fill="none" d="M192 290.8 175 298.5 193 304.4"/>
+            </mask>
+          </defs>
+          <g class="chalk" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+            <g id="arc" mask="url(#arc-mask)">
+              <path d="M149 39 C277 39 382 97 382 169 C382 235 298 291 175 298.5" stroke-width="3.2"/>
+            </g>
+            <g id="arrow" mask="url(#tip-mask)">
+              <path d="M192 290.8 175 298.5 193 304.4" stroke-width="3.2"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <figcaption lang="en">Residual learning：a building block</figcaption>
+    </figure>
+  </main>
+  <dialog id="account" aria-labelledby="account-title" aria-describedby="account-hint">
+    <form id="account-form" method="dialog">
+      <label id="account-title" for="passcode">本机登录</label>
+      <p id="account-hint" aria-live="polite"></p>
+      <input id="passcode" type="password" minlength="6" maxlength="128" required autofocus>
+      <div>
+        <button type="button" id="cancel">取消</button>
+        <button type="submit" id="submit">登录</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const root = document.documentElement;
+    const theme = document.getElementById('theme');
+    function displayTheme(dark) {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      theme.setAttribute('aria-label', dark ? '切换到日间模式' : '切换到黑夜模式');
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1c1b' : '#faf8f1';
+    }
+    displayTheme(root.dataset.theme === 'dark');
+    theme.addEventListener('click', () => {
+      displayTheme(root.dataset.theme !== 'dark');
+      try { localStorage.setItem('escape-theme', root.dataset.theme) } catch {}
+    });
+
+    // A single local profile, available only in this browser. No network requests.
+    function setupAccount() {
+      const login = document.getElementById('login');
+      const dialog = document.getElementById('account');
+      const form = document.getElementById('account-form');
+      const pin = document.getElementById('passcode');
+      const note = document.getElementById('account-hint');
+      const submit = document.getElementById('submit');
+      const key = 'escape-local-profile-v1';
+      let active = false;
+      let profile;
+      let attempt = 0;
+
+      login.addEventListener('click', () => {
+        if (active) {
+          active = false;
+          login.textContent = '登录';
+          return;
+        }
+        try {
+          if (!window.crypto?.subtle) throw new Error();
+          profile = JSON.parse(localStorage.getItem(key));
+          pin.autocomplete = profile ? 'current-password' : 'new-password';
+          pin.hidden = submit.hidden = false;
+          note.textContent = profile ? '请输入本机口令。' : '首次登录请设置至少 6 位口令，仅在此浏览器生效。';
+        } catch {
+          note.textContent = '当前预览不支持本机登录，请在浏览器中直接打开文件。';
+          pin.hidden = submit.hidden = true;
+        }
+        dialog.showModal();
+      });
+      document.getElementById('cancel').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        ++attempt;
+        form.reset();
+        submit.disabled = false;
+      });
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (submit.disabled || pin.hidden) return;
+        const request = ++attempt;
+        submit.disabled = true;
+        try {
+          const salt = profile ? new Uint8Array(profile.salt) : crypto.getRandomValues(new Uint8Array(16));
+          const data = new TextEncoder().encode(pin.value);
+          const material = await crypto.subtle.importKey('raw', data, 'PBKDF2', false, ['deriveBits']);
+          const bytes = await crypto.subtle.deriveBits({
+            name: 'PBKDF2', salt, hash: 'SHA-256', iterations: 600000
+          }, material, 256);
+          if (request !== attempt || !dialog.open) return;
+          const check = btoa(String.fromCharCode(...new Uint8Array(bytes)));
+          if (!profile) localStorage.setItem(key, JSON.stringify({ salt: [...salt], check }));
+          else if (profile.check !== check) {
+            note.textContent = '口令不正确，请重试。';
+            pin.select();
+            return;
+          }
+          active = true;
+          login.textContent = '退出';
+          dialog.close();
+        } catch {
+          note.textContent = '无法使用本机存储，请检查浏览器设置。';
+        } finally {
+          if (request === attempt) submit.disabled = false;
+        }
+      });
+    }
+    setupAccount();
+
+    // Build the chalk texture once. The drawing stays in place after the reveal.
+    let seed = 90307;
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    function traceChalk(templateId, drawingId, thickness) {
+      const template = document.getElementById(templateId);
+      const drawing = document.getElementById(drawingId);
+      const length = template.getTotalLength();
+      if (!(length > 0)) return;
+      const samples = Math.ceil(length / .85);
+      const points = [];
+      for (let i = 0; i <= samples; ++i) {
+        points.push(template.getPointAtLength(i * length / samples));
+      }
+      // Tangents and normals give every fleck a direction along the original curve.
+      const layers = ['', '', '', ''];
+      const f = n => n.toFixed(2);
+      for (let i = 0; i < samples; ++i) {
+        const p = points[i], q = points[i + 1];
+        const step = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const tx = (q.x - p.x) / step, ty = (q.y - p.y) / step;
+        const grain = thickness * (.93 + .09 * Math.sin(i * .055) + .06 * Math.sin(i * .19));
+        const drift = .32 * Math.sin(i / 16) + .16 * Math.cos(i / 6) + .21 * (random() - .5);
+        layers[0] += (i ? 'L' : 'M') + f(p.x - ty * drift) + ' ' + f(p.y + tx * drift);
+        for (let j = 0; j < 10; ++j) {
+          const layer = j < 5 ? 1 : j < 9 ? 2 : 3;
+          const r = random() - .5;
+          const offset = drift + r * grain * [0, .84, 1.09, 2.55][layer];
+          const run = step * random();
+          const x = p.x + tx * run - ty * offset;
+          const y = p.y + ty * run + tx * offset;
+          const mark = layer === 3 ? random() * .47 : .18 + random() * 1.25;
+          layers[layer] += 'M' + f(x) + ' ' + f(y) + 'l' + f(tx * mark) + ' ' + f(ty * mark);
+        }
+      }
+      const brush = document.createDocumentFragment();
+      layers.forEach((d, i) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('stroke-width', [thickness * .54, .88, .57, .52][i]);
+        path.setAttribute('stroke-opacity', [.50, .72, .60, .40][i]);
+        brush.append(path);
+      });
+      drawing.replaceChildren(brush);
+    }
+    traceChalk('route', 'arc', 4.5);
+    traceChalk('nib', 'arrow', 4.1);
+  </script>
 </body>
 </html>
