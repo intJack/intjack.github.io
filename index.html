@@ -20,6 +20,7 @@
       --type: #38362f;
       --layer: #e6e6f0;
       --chalk: #282721;
+      --divider: #000;
       --header: clamp(4.75rem, 12svh, 7rem);
       --divider-lift: clamp(.625rem, 1.75svh, 1.125rem);
       --gutter: clamp(1.375rem, 5.4vw, 6.5rem);
@@ -32,6 +33,7 @@
       --type: #dedbd1;
       --layer: #363947;
       --chalk: #fffbee;
+      --divider: #fff;
     }
     * { box-sizing: border-box }
     body {
@@ -46,7 +48,7 @@
       height: calc(var(--header) - var(--divider-lift));
       padding-top: var(--divider-lift);
       margin-bottom: var(--divider-lift);
-      border-bottom: 1px solid #000;
+      border-bottom: 1px solid var(--divider);
       padding-inline: var(--gutter);
       display: flex;
       justify-content: space-between;
