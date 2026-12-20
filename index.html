@@ -65,7 +65,7 @@
       gap: clamp(.72rem, 1.52vw, 1.55rem);
       margin-right: -.65rem;
     }
-    nav button {
+    nav :is(a, button) {
       display: grid;
       place-items: center;
       color: inherit;
@@ -176,35 +176,13 @@
     @media (prefers-reduced-motion: reduce) {
       nav svg { transition: none }
     }
-    dialog {
-      width: min(24rem, calc(100% - 2.5rem));
-      background: var(--paper);
-      color: var(--ink);
-      border: 1px solid color-mix(in srgb, var(--ink) 19%, transparent);
-      border-radius: 10px;
-      padding: 1.5rem;
-      font: 1rem/1.5 "PingFang SC", "Microsoft YaHei", sans-serif;
-    }
-    dialog::backdrop { background: rgb(20 19 14 / 29%) }
-    dialog h2 { margin: 0; font-size: 1.1rem }
-    dialog p { margin: .75rem 0 1.25rem; line-height: 1.8; color: var(--type) }
-    dialog form { text-align: right }
-    dialog button {
-      font: inherit;
-      cursor: pointer;
-      color: var(--paper);
-      background: var(--ink);
-      border: 0;
-      border-radius: 5px;
-      padding: .55rem 1rem;
-    }
   </style>
 </head>
 <body>
   <header>
     <h1>intJack 的博客</h1>
     <nav aria-label="网站导航">
-      <button id="more" type="button" aria-haspopup="dialog" aria-controls="details">查看更多</button>
+      <a id="more" href="blog.html">查看更多</a>
       <button id="theme" type="button" aria-label="切换到黑夜模式">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path class="moon" d="M20.95 13.1A9.22 9.22 0 0 1 10.9 3.05a9.04 9.04 0 1 0 10.05 10.05Z"/>
@@ -269,13 +247,6 @@
       <figcaption lang="en">Residual learning：a building block</figcaption>
     </figure>
   </main>
-  <dialog id="details" aria-labelledby="details-title" aria-describedby="details-text" closedby="any">
-    <h2 id="details-title"></h2>
-    <p id="details-text"></p>
-    <form method="dialog">
-      <button type="submit">关闭</button>
-    </form>
-  </dialog>
   <script>
     const root = document.documentElement;
     const theme = document.getElementById('theme');
@@ -289,11 +260,6 @@
       displayTheme(root.dataset.theme !== 'dark');
       try { localStorage.setItem('escape-theme', root.dataset.theme) } catch {}
     });
-
-    const details = document.getElementById('details');
-    document.getElementById('details-title').textContent = document.getElementById('diagram-title').textContent;
-    document.getElementById('details-text').textContent = document.getElementById('diagram-desc').textContent;
-    document.getElementById('more').addEventListener('click', () => details.showModal());
 
     // Build the chalk texture once. The drawing stays in place after the reveal.
     let seed = 90307;

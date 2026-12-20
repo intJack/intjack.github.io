@@ -1,0 +1,118 @@
+:root {
+  --texture: url("felt.webp");
+  --frame: clamp(6px, 1.08vw, 2rem);
+  --tab: clamp(3rem, min(6.1vw, 13svh), 10rem);
+  --font: "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color-scheme: light;
+  background: #813615;
+}
+
+* { box-sizing: border-box }
+
+/* The four rails keep their thickness independently of the board's aspect ratio.
+   Only the uninterrupted orange area below the original trim fills the interior. */
+.board {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  border: var(--frame) solid #813615;
+  border-image: var(--texture) 17 18 20 18 stretch;
+  background: #f98a1b var(--texture) 50% 81% / max(105%, 232vh) max(131%, 60vw) no-repeat;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 calc(.52 * var(--frame)) #843000b3;
+  font-family: var(--font);
+  color: #54240d;
+}
+
+.awning {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: var(--tab);
+  align-items: start;
+}
+
+/* Sample the unlettered red and ivory pieces of the 1672×941 texture.
+   Both samples are 232px wide, starting at x=487 and x=253 respectively. */
+.awning > * {
+  --sample-x: 33.82%;
+  --curve: calc(.66 * var(--tab));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: var(--tab);
+  padding-bottom: calc(.57 * var(--tab) - .55em);
+  border-radius: 0 0 50% 50% / 0 0 var(--curve) var(--curve);
+  /* Use just the straight strip above the curve for the pull-down extension. */
+  background: #b9050b var(--texture) var(--sample-x) calc(-.667 * var(--tab)) /
+    720.69% calc(26.14 * var(--tab)) no-repeat;
+  color: #ffe1a8;
+  font: 800 clamp(clamp(.875rem, 4vw, 1rem), min(2.9vw, 6.2svh), 4.75rem)/1.1 var(--font);
+  text-decoration: none;
+  text-shadow: 0 .035em .05em #590e0773;
+  box-shadow: 0 1px 2px #4c10009c, 0 calc(.12 * var(--tab)) calc(.1 * var(--tab)) #6b1b0096;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.awning > :nth-child(even) {
+  --sample-x: 17.57%;
+  background-color: #ffd397;
+  color: #a9100d;
+  text-shadow: 0 .035em .05em #70190747;
+}
+
+/* The hem slides down as one piece. Its stitches and the label never stretch. */
+.awning > *::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--tab);
+  background: var(--texture) var(--sample-x) 2.26% / 720.69% 941% no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, black 14%);
+  mask-image: linear-gradient(transparent, black 14%);
+}
+
+.awning a {
+  transition: height .28s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .awning a:hover {
+    z-index: 1;
+    height: calc(1.58 * var(--tab));
+    box-shadow: 0 2px 3px #4c10009c, 0 calc(.16 * var(--tab)) calc(.13 * var(--tab)) #6b1b00a6;
+  }
+}
+
+.awning a:focus-visible { outline: 3px dashed currentColor; outline-offset: -6px }
+.awning a:active { filter: brightness(.9) }
+
+@media (prefers-reduced-motion: reduce) {
+  .awning a { transition: none }
+}
+
+.section {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.sheet {
+  width: min(100%, 24rem);
+  padding: clamp(2rem, 6vw, 3rem) 1rem 1.25rem;
+  background: #fff2d5;
+  text-align: center;
+  box-shadow: 0 2px 3px #68250059, 0 .75rem 1rem -.5rem #70210075;
+}
+
+.sheet h1 { margin: 0; font-size: 1.8rem }
+.sheet p { margin: 1rem 0 1.5rem; color: #774224 }
+.sheet a {
+  display: inline-block;
+  padding: .8rem;
+  color: #9e1712;
+  text-underline-offset: .3em;
+}
